@@ -1,0 +1,30 @@
+# Brings up PostgreSQL with the schema and sample data applied.
+# The SQL files in backend/migrations are mounted into docker-entrypoint-initdb.d,
+# which PostgreSQL runs once, on an empty data directory.
+#
+#   docker compose up -d
+#   DATABASE_URI="host=localhost user=stockflow password=stockflow dbname=stockflow port=5432 sslmode=disable" go run ./backend/cmd/api
+#
+# To re-apply the seed from scratch: docker compose down -v && docker compose up -d
+
+services:
+  db:
+    image: postgres:16
+    container_name: stockflow-db
+    environment:
+      POSTGRES_USER: stockflow
+      POSTGRES_PASSWORD: stockflow
+      POSTGRES_DB: stockflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./backend/migrations:/docker-entrypoint-initdb.d:ro
+      - stockflow-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockflow -d stockflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  stockflow-db-data:
