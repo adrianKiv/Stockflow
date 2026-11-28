@@ -7,7 +7,7 @@ import (
 	"log"
 	"github.com/joho/godotenv"
 	"github.com/gin-gonic/gin"
-
+	"Stockflow/internal/database"
 )
 
 func main() {
@@ -17,19 +17,28 @@ func main() {
 		log.Fatal("Error loading .env file")
 	}
 
-	config.ConnectDB()
+	if err := seed.SeedProducts(config.DB); err != nil {
+		log.Fatalf("failed to seed products: %v", err)
+	}
+
 	router := gin.Default()
+	router.Use(middleware.CorsMiddleware())
 	api := router.Group("/api")
 	{
 		products := api.Group("/products")
 		{
-
+			products.GET("", handler.GetProduct)
+			products.POST("", handler.CreateProduct)
+			products.PUT("/:id", handler.UpdateProduct)
+			products.DELETE("/:id", handler.DeleteProduct)
+			products.POST("/:id/stock", handler.AdjustProductStock)
+			products.GET("/:id/movements", handler.GetProductMovements)
 		}
 
-		orders := api.Group("/orders")
-		{
+		// orders := api.Group("/orders")
+		// {
 
-		}
+		// }
 
 
 
