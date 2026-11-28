@@ -45,6 +45,39 @@ type ProductStockUpdateInput struct {
 	Note string `json:"note"`
 }
 
+// lowStockThreshold matches the "Low stock (<= 10)" filter in the UI.
+const lowStockThreshold = 10
+
+// ProductSummary backs the summary cards. Every number is aggregated by the
+// database over the whole table, never over a single page.
+type ProductSummary struct {
+	TotalProducts   int64 `json:"total_products"`
+	ActiveProducts  int64 `json:"active_products"`
+	TotalStockValue int64 `json:"total_stock_value"`
+	LowStockCount   int64 `json:"low_stock_count"`
+}
+
+func GetProductSummary(c *gin.Context) {
+	var summary ProductSummary
+
+	err := config.DB.Model(&models.Products{}).
+		Select(`
+			COUNT(*) AS total_products,
+			COUNT(*) FILTER (WHERE is_active) AS active_products,
+			COALESCE(SUM(price * stock), 0) AS total_stock_value,
+			COUNT(*) FILTER (WHERE stock <= ?) AS low_stock_count
+		`, lowStockThreshold).
+		Scan(&summary).Error
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "failed to get product summary",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, summary)
+}
+
 func GetProduct(c *gin.Context) {
 	products := make([]ProductResponse, 0)
 

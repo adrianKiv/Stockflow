@@ -140,7 +140,7 @@ func CreateOrder(c *gin.Context) {
 	// create the sales order
 	order := models.SalesOrders{
 		Customer: customer,
-		Status:   "created",
+		Status:   "CREATED",
 		Total:    total,
 	}
 
@@ -223,7 +223,7 @@ func CancelOrder(c *gin.Context) {
 	}
 
 	// check if the order is already cancelled
-	if order.Status == "cancelled" {
+	if order.Status == "CANCELLED" {
 		trans.Rollback()
 		c.JSON(http.StatusConflict, gin.H{"error": "order already cancelled"})
 		return
@@ -282,7 +282,7 @@ func CancelOrder(c *gin.Context) {
 	}
 
 	// update the order status
-	order.Status = "cancelled"
+	order.Status = "CANCELLED"
 	errstatus := trans.Save(&order).Error
 	if errstatus != nil {
 		trans.Rollback()

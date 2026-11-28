@@ -1,0 +1,23 @@
+# Environment files: secrets and machine-specific settings.
+# Copy .env.example to .env for local development.
+.env
+.env.test
+.env.local
+.env.*.local
+
+# Compiled binaries
+/bin/
+/stockflow
+/stockflow.exe
+*.exe
+
+# Test and coverage output
+*.out
+coverage.html
+coverage.txt
+
+# Editor and OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

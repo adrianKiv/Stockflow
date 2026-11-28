@@ -4,7 +4,6 @@ import (
 	"log"
 	"os"
 
-	"Stockflow/internal/models"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -22,16 +21,14 @@ func ConnectDB() {
 		log.Fatal("Failed to connect to database:", err)
 	}
 
-	err = database.AutoMigrate(
-		&models.SalesOrders{},
-		&models.Products{},
-		&models.SalesOrderItems{},
-		&models.StockMovements{},
-	)
-	if err != nil {
-		log.Fatal("Failed to migrate database:", err)
-	}
-
 	DB = database
 	log.Println("Database connection established")
+}
+
+// CurrentDatabaseName returns the name of the database the connection points at.
+// The test harness uses it to refuse running against a non-test database.
+func CurrentDatabaseName() (string, error) {
+	var name string
+	err := DB.Raw("SELECT current_database()").Scan(&name).Error
+	return name, err
 }
