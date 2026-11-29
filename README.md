@@ -1,5 +1,9 @@
 # StockFlow — Inventory & Sales (mini ERP module)
 
+[![Architecture diagram of adriankiv/stockflow](https://gitdiagram.com/adriankiv/stockflow/diagram.png)](https://gitdiagram.com/adriankiv/stockflow?utm_source=readme&utm_medium=picture)
+
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/adriankiv/stockflow?utm_source=readme&utm_medium=badge)
+
 A warehouse supervisor uses one small app to manage **products**, adjust **stock**, and record **sales orders** that consume stock. Full vertical slice: PostgreSQL → Go API → React UI, with the UI talking to the real API (no mocks anywhere).
 
 **Stack:** Go 1.27 + Gin + GORM + PostgreSQL 16 · React 19 + TypeScript (strict) + Vite
